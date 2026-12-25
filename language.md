@@ -299,8 +299,14 @@ them and are freed the moment nobody does, so there are no pauses and nothing to
 hand. The one exception is memory you ask for with `zusbuf`, which you free with
 `zusfree`, and pointers from `memory.zu`, which you free with `ptr_free`.
 
-When an error interrupts an expression halfway, the values it was still working on are
-only freed when the program ends. Variables are always freed.
+A caught error frees the variables of the functions it jumps out of and the values the
+failing operation was using. One case is left: in `a + b + f()`, if `f()` fails, the
+finished `a + b` is only freed when the program ends. The same goes for finished
+arguments and list elements before the one that fails.
+
+Adding to the end of a text or list is cheap, also when it is long: `t += "x";` and
+`t = t + "x";` grow `t` where it is, unless another variable shares it. A field, an element
+or a variable whose type is not known (`p.name += "x";`) is still copied each time.
 
 ## Checked pointers
 
