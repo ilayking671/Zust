@@ -21,6 +21,7 @@
 | `zusappend(path: txt, text: txt)` | Adds text to the end of a file (creating it if needed). |
 | `zusexists(path: txt) -> flag` | true if the file exists. |
 | `zusdelete(path: txt) -> flag` | Deletes a file; true if it did. |
+| `zusargs() -> list` | The words written after the program's name when it was started: for `app one "two words"` it is ["one", "two words"]. |
 | `zusclock() -> num` | Milliseconds since the program started. |
 | `zusnow() -> num` | Seconds since 1970-01-01 (UTC). |
 | `zussleep(ms: num)` | Pauses the program. |

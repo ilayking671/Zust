@@ -14,14 +14,27 @@
    comment */
 let count = 1;          // a new variable
 count = count + 1;      // change it
-print("count is", count);    // count is 2
+count += 1;             // the same, shorter; also -= *= /=
+print("count is", count);    // count is 3
 write("no ");                // write does not end the line
 write("newline\n");
 ```
 
 A `let` at the top of a file is global: every function can read and change it. A `let`
-anywhere inside a function, even inside an `if` or a loop, belongs to the whole function,
-so one function cannot declare the same name twice.
+inside `{ }` lives until the closing `}`, so two blocks can use the same name:
+
+```zust
+let n = 4;
+if n > 3 {
+    let word = "big";
+    print(word);           // big
+} else {
+    let word = "small";
+    print(word);
+}
+```
+
+While a name is in use, a block inside cannot declare it again.
 
 ## Types
 
@@ -37,6 +50,7 @@ so one function cannot declare the same name twice.
 | `func` | a function | `@add` |
 
 Writing the type is optional. When you do, GZU checks it and makes faster code.
+`list[num]` is a list that only holds nums; any type or shape can stand between the brackets.
 
 ```zust
 let age: num = 30;
@@ -135,6 +149,7 @@ print(add(2, 3), factorial(5));     // 5 120
 ```
 
 Parameter and result types are optional. Functions can be called before they are written.
+A function with a result type must return on every path; GZU tells you if one is missing.
 
 `@name` is a function as a value:
 
@@ -157,6 +172,29 @@ print(pop(xs), xs);           // 4 [3, 1, 2]
 print(xs[0], xs[-1], len(xs));    // 3 2 3
 xs[0] = 9;
 print(xs + [8], has(xs, 9));  // [9, 1, 2, 8] true
+```
+
+A part of a part can be changed directly:
+
+```zust
+let grid = [[1, 2], [3, 4]];
+grid[0][1] = 9;
+grid[1][0] += 10;
+push(grid[0], 5);
+print(grid);                  // [[1, 9, 5], [13, 4]]
+```
+
+With `list[type]` GZU checks what goes in:
+
+```zust
+let scores: list[num] = [10, 20];
+push(scores, 30);             // push(scores, "x"); would be a compile error
+zusdef total(xs: list[num]) -> num {
+    let sum = 0;
+    for x in xs { sum += x; }
+    return sum;
+}
+print(total(scores));         // 60
 ```
 
 Lists, dicts and shapes are **values**. `let ys = xs;` gives `ys` its own copy, and a
@@ -226,8 +264,15 @@ attempt {
 }
 ```
 
-`rescue` catches every runtime error, including ones raised deep inside other functions.
+`rescue` catches every runtime error, including ones raised deep inside other functions
+and a function that calls itself forever ("too much recursion").
 `exit(1);` ends the program with an exit code.
+
+## Warnings
+
+GZU warns about variables that are never used and code that can never run, such as
+statements after a `return`. The program is still built. Start a name with `_` to say it is
+unused on purpose, or build with `--no-warnings`.
 
 ## Splitting into files
 
@@ -253,6 +298,9 @@ There is no garbage collector. Text, lists, dicts and shapes keep a count of who
 them and are freed the moment nobody does, so there are no pauses and nothing to free by
 hand. The one exception is memory you ask for with `zusbuf`, which you free with
 `zusfree`, and pointers from `memory.zu`, which you free with `ptr_free`.
+
+When an error interrupts an expression halfway, the values it was still working on are
+only freed when the program ends. Variables are always freed.
 
 ## Checked pointers
 

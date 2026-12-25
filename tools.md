@@ -15,6 +15,8 @@ gzu app.zu
 | `--gui` | a windowed program with no console (`print` goes nowhere) |
 | `--dll` | build a DLL, see [Windows](windows.md#making-a-dll) |
 | `--target linux` | build a Linux program |
+| `--no-warnings` | do not show warnings |
+| `-- a b c` | with `--run`: give the program these arguments, see `zusargs()` |
 | `-q` | print only errors |
 | `--color`, `--no-color` | colors in messages |
 | `-v`, `-h` | version, help |
@@ -35,6 +37,7 @@ gzu run
 
 `gzu new` makes `zust.json`, `src/main.zu`, a `libs` folder and a `.gitignore`.
 `gzu build`, `gzu run` and `gzu check` work from any folder inside the project.
+`gzu run -- a b c` gives the program arguments, which `zusargs()` returns as a list.
 
 ```json
 {
@@ -60,7 +63,7 @@ The setup installs the extension. In a `.zu` file you get:
 
 | | |
 |---|---|
-| Errors as you type | including errors in the files you `use` |
+| Errors and warnings as you type | including those in the files you `use` |
 | Hover | a name's type, a function's parameters and the comment above it |
 | `F12` | go to where a name is declared |
 | `F2` | rename everywhere |
